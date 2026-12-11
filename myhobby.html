@@ -12,7 +12,7 @@
     * { box-sizing: border-box; }
     :root {
       --bg: #dbfffa;
-      --surface: #ffe3ee;
+      --surface: #ffebf3;
       --ink: #186878;
       --accent: #825d3c;
     }
@@ -39,6 +39,22 @@
       max-width: 100%;
       height: auto;
       border-radius: 12px;
+    }
+    nav{
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    nav a{
+      color: var(--accent);
+      background: #baf4ff;
+      padding: 6px 14px;
+      border-radius: 18px;
+      text-decoration: none;
+    }
+    nav a:hover {
+      background: var(--accent);
+      color: var(--surface);
     }
   </style>
 </head>
