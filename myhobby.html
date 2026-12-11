@@ -2,6 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gary is my Hobby</title>
   
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,8 +57,37 @@
       background: var(--accent);
       color: var(--surface);
     }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    @media (max-width: 600px) {
+      .cards { grid-template-columns: 1fr; }
+      nav { flex-direction: column; }
+    }
+    .btn {
+      background: var(--accent);
+      color: var(--surface);
+      border: 0;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font: inherit;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+    .hidden { display: none; }
+    body.dark {
+      --bg: #362d21;
+      --surface: #fff6c7;
+      --ink: #2590c2;
+      --accent: #19b572;
+    }
+     #calculate label { display: block; margin: 8px 0; }
+     #calculate input { font: inherit; padding: 6px 10px; width: 120px; }
   </style>
 </head>
+  
 <body>
 <header>
  <h1>
@@ -66,9 +96,11 @@
  <p>
    มาอบขนมกับ Gary กันเถอะะ
    </p>
+  <button id="themeBtn" class="btn">สลับโหมดสี</button>
    <nav>
       <a href="#about">แนะนำ</a>
       <a href="#recipe">สูตรขนม</a>
+      <a href="#calculate">คำนวณวัตถุดิบ</a>
       <a href="#gallery">รูปภาพ</a>
       <a href="#faq">คำถาม</a>
     </nav>
@@ -88,7 +120,8 @@
       สมุดสูตรของ Gary
      </h2>
      
-    <div class="card">
+    <div class="cards">
+      
     <article class="card">
       <h3>ขนมปังปอนด์</h3>
        <p>[สูตร]</p>
@@ -102,16 +135,38 @@
      <article class="card">
       <h3>ช็อคโกแลตเค้ก</h3>
        <p>[สูตร]</p>
-     </article> 
+      </article> 
+      
+     <article class="card">
+      <h3>พุดดิ้งไข่</h3>
+       <p>[สูตร]</p>  
+      </article> 
      </div>
+     
    </section>
    
+   <section id="calculate">
+      <h2>คำนวณวัตถุดิบ</h2>
+      <p>กรอกปริมาณขนมตามสูตร ปริมาณขนมที่ต้องการ และปริมาณวัตถุดิบในสูตร ไม่ต้องระบุหน่วย (กรุณาใช้หน่วยเดียวกันทั้งหมด)</p>
+     <div class="cards">
+      <article class="card">
+      <label>ปริมาณขนมในสูตร <input id="tRecipe" type="number" placeholder="เช่น 600"></label>
+      <label>ปริมาณขนมที่ต้องการ <input id="t" type="number" placeholder="เช่น 150"></label>
+      <label>ปริมาณวัตถุดิบในสูตร <input id="amountRecipe" type="number" placeholder="เช่น 125"></label>
+      <button id="calculateBtn" class="btn">คำนวณ</button>
+      <p id="calculateResult"></p>
+      </article>
+    </section>
    
    <section id="gallery">
      <h2>
        อัลบั้มรวมรูปของ Gary
      </h2>
-   <img src="1.jpg" alt="ขนมปังปอนด์ของ Gary" width="480">
+     
+     <div class="cards">
+       <article class="card">
+   <img src="1.jpg" alt="Gary the Baker Snake" width="480">
+         </article>
    </section>
    
    
@@ -120,15 +175,23 @@
      คำถามที่ Gary ได้รับบ่อยๆ
      </h2>
      
+     <div class="cards">
+       
+     <article class="card">  
      <h3>ทำไมอบขนมตามสูตรแล้วเนื้อยังแข็งกระด้าง</h3>
-     <p id="faqAnswer">
+     <button id="faqBtn1" class="btn" aria-expanded="false">ดูคำตอบ</button>
+     <p id="faqAnswer1" class=hidden>
        แนะนำให้เช็คการเลือกวัตถุดิบ และการคนส่วนผสมให้ทั่ว 
      </p>
+       </article>
      
+     <article class="card">
      <h3>ทำอย่างไรให้สามารถปรับเปลี่ยนเนื้อขนมจากสูตรได้</h3>
-     <p id="faqAnswer">
+     <button id="faqBtn2" class="btn" aria-expanded="false">ดูคำตอบ</button>
+     <p id="faqAnswer2" class="hidden">
       เรียนรู้คุณสมบัติของวัตถุดิบต่างๆ แล้วค่อยๆปรับเปลี่ยนสัดส่วนทีละน้อย แนะนำให้ปรึกษา Gary ที่หน้าร้านได้
      </p>
+       </article>
    </section>
    
   </main>
@@ -138,5 +201,35 @@
     จัดทำโดย นางสาวชัญญา ศรีประเสริฐ ม.4/2 เลขที่ 2 (Mother of Gary)
     </p>
   </footer>
+  
+  <script>
+    const faqBtn1 = document.querySelector("#faqBtn1");
+    const faqAnswer1 = document.querySelector("#faqAnswer1");
+    faqBtn1.addEventListener("click", function () {
+      faqAnswer1.classList.toggle("hidden");
+    });
+     const faqBtn2 = document.querySelector("#faqBtn2");
+    const faqAnswer2 = document.querySelector("#faqAnswer2");
+    faqBtn2.addEventListener("click", function () {
+      faqAnswer2.classList.toggle("hidden");
+    });
+    const themeBtn = document.querySelector("#themeBtn");
+    themeBtn.addEventListener("click", function () {
+      document.body.classList.toggle("dark");
+    });
+    const calculateBtn = document.querySelector("#calculateBtn");
+    const tRecipeInput = document.querySelector("#tRecipe");
+    const tInput = document.querySelector("#t");
+    const amountRecipeInput = document.querySelector("#amountRecipe");
+    const amount = document.querySelector("#amount");
+    calculateBtn.addEventListener("click", function () {
+      const tRecipe = Number(tRecipeInput.value);
+      const t = Number(tInput.value);
+      const amountRecipe = Number(amountRecipeInput.value);
+      const amount = amountRecipe * (t/tRecipe);
+      calculateResult.textContent = "ปริมาณวัตถุดิบที่ต้องใช้ = " + amount.toFixed(2);
+    });
+  </script>
+  
 </body>
 </html>
