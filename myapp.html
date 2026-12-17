@@ -9,7 +9,14 @@
     .card { background: white; border-radius: 12px; padding: 16px 20px; max-width: 420px; }
     h1 { color: #801608; font-size: 24px; margin: 0 0 12px; }
     label { display: block; margin: 8px 0; }
-    input, select, textarea { font: inherit; padding: 6px 10px; border: 1px solid #dbb260; border-radius: 8px; }
+    input[type=number] {
+      font: inherit; 
+      border: 0.2px solid #dbb260; 
+      border-radius: 8px;
+      padding: 4px;
+      width: 10px;
+      }
+    select, textarea { font: inherit; padding: 6px 10px; border: 1px solid #dbb260; border-radius: 8px; }
     button { background: #801608; color: white; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; cursor: pointer; margin: 6px 6px 0 0; }
     #result { font-weight: bold; }
     input[type=number] { width: 90px; }
@@ -37,11 +44,65 @@
       <label><input type="radio" name="spicy" value="hot">เผ็ดมาก</label>
     </div>
     <p>เนื้อสัตว์ ผัก และเส้น</p>
-    <label><input type="checkbox" id="beaf"> เนื้อ +40 บาท</label>
-    <label><input type="checkbox" id="pork"> หมู +35 บาท</label>
-    <label><input type="checkbox" id="vegie"> ผัก +20 บาท</label>
-    <label><input type="checkbox" id="tofusheet"> ฟองเต้าหู้ +15 บาท</label>
-    <label><input type="checkbox" id="ball"> ลูกชิ้น +30 บาท</label>
+<label>
+  <input type="checkbox" id="beaf">
+  เนื้อ 40 บาท
+  จำนวนชิ้น
+  <input type="number" id="beafQty" value="1" min="1">
+  จาน
+</label>
+
+<label>
+  <input type="checkbox" id="pork">
+  หมู 35 บาท
+  จำนวนชิ้น
+  <input type="number" id="porkQty" value="1" min="1">
+  จาน
+</label>
+
+<label>
+  <input type="checkbox" id="vegie">
+  ผัก 20 บาท
+  จำนวนชิ้น
+  <input type="number" id="vegieQty" value="1" min="1">
+  ถาด
+</label>
+
+<label>
+  <input type="checkbox" id="tofusheet">
+  ฟองเต้าหู้ 15 บาท
+  <input type="number" id="tofusheetQty" value="1" min="1">
+  จาน
+</label>
+
+<label>
+  <input type="checkbox" id="ball">
+  ลูกชิ้น 30 บาท
+  <input type="number" id="ballQty" value="1" min="1">
+  จาน
+</label>
+
+<label>
+  <input type="checkbox" id="glass">
+  วุ้นเส้น 20 บาท
+  <input type="number" id="glassQty" value="1" min="1">
+  ก้อน
+</label>
+
+<label>
+  <input type="checkbox" id="noodle">
+  บะหมี่ 10 บาท
+  <input type="number" id="noodleQty" value="1" min="1">
+  ก้อน
+</label>
+
+<label>
+  <input type="checkbox" id="potato">
+  เส้นมัน 20 บาท
+  <input type="number" id="potatoQty" value="1" min="1">
+  จาน
+</label>
+
     <button id="addBtn">บันทึก</button>
     <button id="resetBtn">รีเซ็ตแต้ม</button>
     <p id="total"></p>
@@ -72,11 +133,11 @@ function show() {
   if (total >= goal) {
     message.className = "goal";
     message.textContent =
-      "ครบเป้าหมาย " + goal + " บาทแล้ว เก่งมาก!";
+      "ครบเป้าหมาย " + goal + " บาทแล้ว ได้รับคูปอง!";
   } else {
     message.className = "";
     message.textContent =
-      "อีก " + (goal - total) + " บาทจะครบเป้าหมาย";
+      "อีก " + (goal - total) + " บาทจะได้รับคูปอง";
   }
 }
 
@@ -89,24 +150,37 @@ document.querySelector("#addBtn").addEventListener("click", function () {
   let price = 0;
 
   if (document.querySelector("#beaf").checked) {
-    price += 40;
+    price += 40 * Number(document.querySelector("#beafQty").value);
   }
 
   if (document.querySelector("#pork").checked) {
-    price += 35;
+    price += 35 * Number(document.querySelector("#porkQty").value);
   }
 
   if (document.querySelector("#vegie").checked) {
-    price += 20;
-  }
-
-  if (document.querySelector("#ball").checked) {
-    price += 30;
+    price += 20 * Number(document.querySelector("#vegieQty").value);
   }
 
   if (document.querySelector("#tofusheet").checked) {
-    price += 15;
+    price += 15 * Number(document.querySelector("#tofusheetQty").value);
   }
+
+  if (document.querySelector("#ball").checked) {
+    price += 30 * Number(document.querySelector("#ballQty").value);
+  }
+
+  if (document.querySelector("#glass").checked) {
+    price += 20 * Number(document.querySelector("#glassQty").value);
+  }
+
+  if (document.querySelector("#noodle").checked) {
+    price += 10 * Number(document.querySelector("#noodleQty").value);
+  }
+
+  if (document.querySelector("#potato").checked) {
+    price += 20 * Number(document.querySelector("#potatoQty").value);
+  }
+
 
   // อ่านข้อมูลน้ำซุปและความเผ็ด
   const broth = document.querySelector("#broth").value;
