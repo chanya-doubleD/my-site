@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>my-malatang</title>
+  <style>
+    body { font-family: sans-serif; background: #f0fdf4; color: #1f2937; padding: 20px; }
+    .card { background: white; border-radius: 12px; padding: 16px 20px; max-width: 420px; }
+    h1 { color: #15803d; font-size: 24px; margin: 0 0 12px; }
+    label { display: block; margin: 8px 0; }
+    input, select, textarea { font: inherit; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { background: #15803d; color: white; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; cursor: pointer; margin: 6px 6px 0 0; }
+    #result { font-weight: bold; }
+    input[type=number] { width: 90px; }
+    .goal { color: #15803d; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Double-D Malatang</h1>
+    <label>น้ำซุป
+      <select id="broth">
+        <option>น้ำใส</option>
+        <option>น้ำดำ</option>
+        <option>หมาล่า</option>
+        <option>เต้าหู้</option>
+        <option>มะเขือเทศ</option>
+        <option>กระดูกหมู</option>
+        <option>ต้มยำ</option>
+      </select>
+    </label>
+    <p>ความเผ็ด</p>
+    <div class="row">
+      <label><input type="radio" name="spicy" value="less">เผ็ดน้อย</label>
+      <label><input type="radio" name="spicy" value="mid" checked>เผ็ดปกติ</label>
+      <label><input type="radio" name="spicy" value="hot">เผ็ดมาก</label>
+    <p>เนื้อสัตว์ ผัก และเส้น</p>
+    <label><input type="checkbox" id="beaf"> เนื้อ +40 บาท</label>
+    <label><input type="checkbox" id="pork"> หมู +35 บาท</label>
+    <label><input type="checkbox" id="vegie"> ผัก +20 บาท</label>
+    <label><input type="checkbox" id="tofusheet"> ฟองเต้าหู้ +15 บาท</label>
+    <label><input type="checkbox" id="ball"> ลูกชิ้น +30 บาท</label>
+    <button id="addBtn">บันทึก</button>
+    <button id="resetBtn">รีเซ็ตแต้ม</button>
+    <p id="total"></p>
+    <p id="last"></p>
+    <p id="count"></p>
+    <p id="message"></p>
+  </div>
+
+  <script>
+    const goal = 1000;   // เป้าหมาย 1000 บาท
+    const orderBtn = document.querySelector("#orderBtn");
+    const price = document.querySelector("#price");
+    const totalEl = document.querySelector("#total");
+    const lastEl = document.querySelector("#last");
+    const countEl = document.querySelector("#count");
+    const message = document.querySelector("#message");
+
+    // ดึงข้อมูลเดิม: localStorage เก็บเป็นข้อความ จึงใช้ Number และถ้ายังไม่มี (null) ให้เป็น 0
+    let total = price || 0;
+    let last = localStorage.getItem("lastBroth") || "-";
+    
+    let count = Number(localStorage.getItem("count")) || 0;
+
+    if (document.querySelector("#beaf").checked) {
+        price = price + 40;
+      }
+      if (document.querySelector("#pork").checked) {
+        price = price + 35;
+      }
+
+      if (document.querySelector("#vegie").checked) {
+        price = price + 20;
+      }
+    
+      if (document.querySelector("#ball").checked) {
+        price = price + 25;
+      }
+    
+      if (document.querySelector("#tofusheet").checked) {
+        price = price + 15;
+      }
+
+
+    function show() {
+      totalEl.textContent = "สะสมรวม " + total + " บาท";
+      lastEl.textContent = "ล่าสุด: " + last;
+      countEl.textContent = "ทานแล้ว " + count + " ครั้ง";
+      if (total >= goal) {
+        message.className = "goal";
+        message.textContent = "ครบเป้าหมาย " + goal + " 1000 บาทแล้ว เก่งมาก!";
+      } else {
+        message.className = "";
+        message.textContent = "อีก " + (goal - total) + " บาทจะครบเป้าหมาย";
+      }
+    }
+    show();
+
+    document.querySelector("#addBtn").addEventListener("click", function () {
+      const activity = document.querySelector("#activity").value;
+      const minutes = Number(document.querySelector("#minutes").value);
+      if (minutes <= 0) {
+        message.textContent = "กรุณากรอกจำนวนนาทีให้มากกว่า 0";
+        return;
+      }
+      total = total + minutes;
+      last = activity + " " + price + " บาท";
+      count = count + 1;
+      localStorage.setItem("totalMinutes", total);
+      localStorage.setItem("lastBroth", last);
+      localStorage.setItem("count", count);
+      show();
+    });
+
+    document.querySelector("#resetBtn").addEventListener("click", function () {
+      total = 0;
+      last = "-";
+      count = 0;
+      localStorage.removeItem("total");
+      localStorage.removeItem("lastBroth");
+      localStorage.removeItem("count");
+      show();
+    });
+  </script>
+</body>
+</html>
