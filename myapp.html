@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>my-malatang</title>
   <style>
-    body { font-family: sans-serif; background: #f0fdf4; color: #1f2937; padding: 20px; }
+    body { font-family: sans-serif; background: #f7bf9c; color: #3b2816; padding: 20px; }
     .card { background: white; border-radius: 12px; padding: 16px 20px; max-width: 420px; }
-    h1 { color: #15803d; font-size: 24px; margin: 0 0 12px; }
+    h1 { color: #801608; font-size: 24px; margin: 0 0 12px; }
     label { display: block; margin: 8px 0; }
-    input, select, textarea { font: inherit; padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
-    button { background: #15803d; color: white; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; cursor: pointer; margin: 6px 6px 0 0; }
+    input, select, textarea { font: inherit; padding: 6px 10px; border: 1px solid #fffce6; border-radius: 8px; }
+    button { background: #801608; color: white; border: 0; border-radius: 8px; padding: 8px 16px; font: inherit; cursor: pointer; margin: 6px 6px 0 0; }
     #result { font-weight: bold; }
     input[type=number] { width: 90px; }
     .goal { color: #15803d; }
@@ -35,6 +35,7 @@
       <label><input type="radio" name="spicy" value="less">เผ็ดน้อย</label>
       <label><input type="radio" name="spicy" value="mid" checked>เผ็ดปกติ</label>
       <label><input type="radio" name="spicy" value="hot">เผ็ดมาก</label>
+    </div>
     <p>เนื้อสัตว์ ผัก และเส้น</p>
     <label><input type="checkbox" id="beaf"> เนื้อ +40 บาท</label>
     <label><input type="checkbox" id="pork"> หมู +35 บาท</label>
@@ -50,79 +51,94 @@
   </div>
 
   <script>
-    const goal = 1000;   // เป้าหมาย 1000 บาท
-    const orderBtn = document.querySelector("#orderBtn");
-    const price = document.querySelector("#price");
-    const totalEl = document.querySelector("#total");
-    const lastEl = document.querySelector("#last");
-    const countEl = document.querySelector("#count");
-    const message = document.querySelector("#message");
+const goal = 1000;
 
-    // ดึงข้อมูลเดิม: localStorage เก็บเป็นข้อความ จึงใช้ Number และถ้ายังไม่มี (null) ให้เป็น 0
-    let total = price || 0;
-    let last = localStorage.getItem("lastBroth") || "-";
-    
-    let count = Number(localStorage.getItem("count")) || 0;
+const totalEl = document.querySelector("#total");
+const lastEl = document.querySelector("#last");
+const countEl = document.querySelector("#count");
+const message = document.querySelector("#message");
 
-    if (document.querySelector("#beaf").checked) {
-        price = price + 40;
-      }
-      if (document.querySelector("#pork").checked) {
-        price = price + 35;
-      }
+// โหลดข้อมูลเดิมจาก localStorage
+let total = Number(localStorage.getItem("total")) || 0;
+let last = localStorage.getItem("lastBroth") || "-";
+let count = Number(localStorage.getItem("count")) || 0;
 
-      if (document.querySelector("#vegie").checked) {
-        price = price + 20;
-      }
-    
-      if (document.querySelector("#ball").checked) {
-        price = price + 25;
-      }
-    
-      if (document.querySelector("#tofusheet").checked) {
-        price = price + 15;
-      }
+// แสดงผลข้อมูล
+function show() {
+  totalEl.textContent = "สะสมรวม " + total + " บาท";
+  lastEl.textContent = "ล่าสุด: " + last;
+  countEl.textContent = "ทานแล้ว " + count + " ครั้ง";
 
+  if (total >= goal) {
+    message.className = "goal";
+    message.textContent =
+      "ครบเป้าหมาย " + goal + " บาทแล้ว เก่งมาก!";
+  } else {
+    message.className = "";
+    message.textContent =
+      "อีก " + (goal - total) + " บาทจะครบเป้าหมาย";
+  }
+}
 
-    function show() {
-      totalEl.textContent = "สะสมรวม " + total + " บาท";
-      lastEl.textContent = "ล่าสุด: " + last;
-      countEl.textContent = "ทานแล้ว " + count + " ครั้ง";
-      if (total >= goal) {
-        message.className = "goal";
-        message.textContent = "ครบเป้าหมาย " + goal + " 1000 บาทแล้ว เก่งมาก!";
-      } else {
-        message.className = "";
-        message.textContent = "อีก " + (goal - total) + " บาทจะครบเป้าหมาย";
-      }
-    }
-    show();
+show();
 
-    document.querySelector("#addBtn").addEventListener("click", function () {
-      const activity = document.querySelector("#activity").value;
-      const minutes = Number(document.querySelector("#minutes").value);
-      if (minutes <= 0) {
-        message.textContent = "กรุณากรอกจำนวนนาทีให้มากกว่า 0";
-        return;
-      }
-      total = total + minutes;
-      last = activity + " " + price + " บาท";
-      count = count + 1;
-      localStorage.setItem("totalMinutes", total);
-      localStorage.setItem("lastBroth", last);
-      localStorage.setItem("count", count);
-      show();
-    });
+// ปุ่มบันทึก
+document.querySelector("#addBtn").addEventListener("click", function () {
 
-    document.querySelector("#resetBtn").addEventListener("click", function () {
-      total = 0;
-      last = "-";
-      count = 0;
-      localStorage.removeItem("total");
-      localStorage.removeItem("lastBroth");
-      localStorage.removeItem("count");
-      show();
-    });
+  // คำนวณราคาจากรายการที่เลือก
+  let price = 0;
+
+  if (document.querySelector("#beaf").checked) {
+    price += 40;
+  }
+
+  if (document.querySelector("#pork").checked) {
+    price += 35;
+  }
+
+  if (document.querySelector("#vegie").checked) {
+    price += 20;
+  }
+
+  if (document.querySelector("#ball").checked) {
+    price += 30;
+  }
+
+  if (document.querySelector("#tofusheet").checked) {
+    price += 15;
+  }
+
+  // อ่านข้อมูลน้ำซุปและความเผ็ด
+  const broth = document.querySelector("#broth").value;
+  const spicy = document.querySelector(
+    'input[name="spicy"]:checked'
+  ).parentElement.textContent.trim();
+
+  // บันทึกข้อมูล
+  total += price;
+  last = broth + " (" + spicy + ") " + price + " บาท";
+  count++;
+
+  // เก็บข้อมูลลง localStorage
+  localStorage.setItem("total", total);
+  localStorage.setItem("lastBroth", last);
+  localStorage.setItem("count", count);
+
+  show();
+});
+
+// ปุ่มรีเซ็ต
+document.querySelector("#resetBtn").addEventListener("click", function () {
+  total = 0;
+  last = "-";
+  count = 0;
+
+  localStorage.removeItem("total");
+  localStorage.removeItem("lastBroth");
+  localStorage.removeItem("count");
+
+  show();
+});
   </script>
 </body>
 </html>
