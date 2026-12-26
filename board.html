@@ -6,15 +6,35 @@
   <title>Gary's_board</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { font-family: sans-serif; max-width: 560px; margin: 24px auto; padding: 0 16px; background: #EEF2FB; color: #1D1B33; }
-    h1 { color: #1800AD; margin-bottom: 4px; }
-    #info { color: #5E6472; }
+    body { font-family: sans-serif; max-width: 560px; margin: 24px auto; padding: 0 16px; background: #7a6554; color: #1D1B33; }
+    h1 { color: #ffd6e2; margin-bottom: 4px; }
+    #info { color: #fff5c9; }
     ul { list-style: none; padding: 0; }
-    li { background: #FFF6C7; border-radius: 12px; padding: 10px 14px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    li { background: #dbfff4; border-radius: 12px; padding: 10px 14px; margin: 10px 0; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .form { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+    input, select, button { font: inherit; padding: 6px 10px; border: 1px solid #C9CFE0; border-radius: 8px; }
+    #contentInput { flex: 1; min-width: 180px; }
+    #postBtn { background: #1800AD; color: white; border: 0; }
+    li button { margin: 6px 0 0 8px; background: white; cursor: pointer; }
   </style>
 </head>
 <body>
   <h1>Gary community board</h1>
+  <div class="form">
+    <input id="nameInput" type="text" placeholder="Your name" maxlength="30">
+    <input id="contentInput" type="text" placeholder="text here" maxlength="200">
+    <select id="emojiInput">
+      <option>🍞</option>
+      <option>😀</option>
+      <option>🎉</option>
+      <option>🍓</option>
+      <option>🧁</option>
+      <option>🍫</option>
+      <option>🍰</option>
+      <option>🐍</option>
+    </select>
+    <button id="postBtn">post!</button>
+  </div>
   <p id="info">loading...</p>
   <ul id="list"></ul>
 
@@ -35,25 +55,125 @@
         .from("messages")
         .select("*")
         .order("created_at", { ascending: false })
-        .limit(5);
+        .limit(10);
 
       if (error) {
         info.textContent = "failed to load content: " + error.message;
         return;
       }
 
-      info.textContent = "Over all " + data.length + " messages";
+      info.textContent = "The board has " + data.length + " messages";
+      if (data.length === 0) {
+        info.textContent = "No message yet, be the first post!";
+      }
       list.innerHTML = "";                // ล้างรายการเดิมก่อน
 
       for (const msg of data) {           // ทำซ้ำทีละแถว
         const li = document.createElement("li");
         const time = new Date(msg.created_at).toLocaleString("th-TH");
-        li.textContent = msg.name + ": " + msg.content + " (" + time + ")";
+        li.textContent = msg.emoji + " " + msg.name + ": " + msg.content+ " (" + time + ")";
+        const likeBtn = document.createElement("button");
+        likeBtn.textContent = "❤️ " + msg.likes;
+        likeBtn.addEventListener("click", function () {
+          likeMessage(msg);
+        });
+        li.appendChild(likeBtn);
+
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "✏️ edit";
+        editBtn.addEventListener("click", function () {
+          editMessage(msg.id);
+        });
+        li.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "🗑️ delete";
+        delBtn.addEventListener("click", function () {
+         if (delBtn.textContent === "🗑️ delete") {
+            delBtn.textContent = "Sure to delete this message? Click again to delete";
+          } else {
+            deleteMessage(msg.id);
+          }
+        });
+        li.appendChild(delBtn);
+
         list.appendChild(li);
       }
     }
+
+    async function likeMessage(msg) {
+      const { error } = await db
+        .from("messages")
+        .update({ likes: msg.likes + 1 })
+        .eq("id", msg.id);
+
+      if (error) {
+        info.textContent = "failed to like the content: " + error.message;
+        return;
+      }
+      loadMessages();
+    }
+
+    async function editMessage(id) {
+      const newText = contentInput.value.trim();
+      if (newText === "") {
+        info.textContent = "Rewrite the message in the 'text here' box before clicking edit";
+        return;
+      }
+      const { error } = await db
+        .from("messages")
+        .update({ content: newText })
+        .eq("id", id);
+      if (error) {
+        info.textContent = "failed to edit: " + error.message;
+        return;
+      }
+      contentInput.value = "";
+      loadMessages();
+    }
+
+    async function deleteMessage(id) {
+      const { error } = await db
+        .from("messages")
+        .delete()
+        .eq("id", id);
+
+      if (error) {
+        info.textContent = "failed to delete: " + error.message;
+        return;
+      }
+      loadMessages();
+    }
+
+    const nameInput = document.querySelector("#nameInput");
+    const contentInput = document.querySelector("#contentInput");
+    const emojiInput = document.querySelector("#emojiInput");
+
+    // เพิ่มข้อความใหม่ลงฐานข้อมูล เมื่อกดปุ่มโพสต์
+    document.querySelector("#postBtn").addEventListener("click", async function () {
+      const name = nameInput.value.trim();
+      const content = contentInput.value.trim();
+
+      if (name === "" || content === "") {
+        info.textContent = "Please enter both name and content";
+        return;
+      }
+
+      const { error } = await db
+        .from("messages")
+        .insert({ name: name, content: content, emoji: emojiInput.value });
+
+      if (error) {
+        info.textContent = "failed to post: " + error.message;
+        return;
+      }
+
+      contentInput.value = "";            // ล้างช่องข้อความ
+      loadMessages();                     // โหลดรายการใหม่ ให้เห็นข้อความที่เพิ่งโพสต์
+    });
 
     loadMessages();
   </script>
 </body>
 </html>
+
